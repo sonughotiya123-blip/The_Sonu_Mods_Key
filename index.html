@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TSM Keys — Ultra Advanced Admin Panel</title>
+  <meta name="description" content="TSM Keys - Advanced Key Generation & Management System by SONU MODS">
+  <meta name="theme-color" content="#06060e">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔑</text></svg>">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ═══════ ANIMATED BACKGROUND ═══════ -->
+<canvas id="bgCanvas"></canvas>
+<div class="bg-gradient-overlay"></div>
+
+<!-- ═══════ LOGIN PAGE ═══════ -->
+<div class="login-page" id="loginPage">
+  <div class="login-container">
+    <div class="login-logo">
+      <div class="logo-icon">🔑</div>
+      <h1>TSM KEYS</h1>
+      <p>Admin Control Panel</p>
+    </div>
+    <div class="login-card">
+      <h2>🔐 ADMIN LOGIN</h2>
+      <div id="loginForm">
+        <div class="form-group">
+          <label>Admin Password</label>
+          <div class="form-input-icon">
+            <span class="icon"><i class="fas fa-lock"></i></span>
+            <input type="password" class="form-input" id="loginPassword" placeholder="Enter admin password" autocomplete="current-password">
+          </div>
+        </div>
+        <button class="btn btn-primary btn-full btn-lg" id="loginBtn" onclick="TSM.login()">
+          <i class="fas fa-sign-in-alt"></i> ACCESS PANEL
+        </button>
+        <p class="text-center text-muted mt-2" style="font-size:12px;">
+          First time? Enter new password to setup admin.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ TOAST NOTIFICATIONS ═══════ -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ═══════ COMMAND PALETTE ═══════ -->
+<div class="command-palette-overlay" id="cmdPalette">
+  <div class="command-palette">
+    <div class="command-palette-input">
+      <span class="icon"><i class="fas fa-search"></i></span>
+      <input type="text" id="cmdInput" placeholder="Type a command... (e.g., generate key, backup)">
+    </div>
+    <div class="command-palette-results" id="cmdResults"></div>
+  </div>
+</div>
+
+<!-- ═══════ CONTEXT MENU ═══════ -->
+<div class="context-menu" id="contextMenu">
+  <div class="context-item" onclick="TSM.contextAction('copy')"><span class="icon"><i class="fas fa-copy"></i></span> Copy Key</div>
+  <div class="context-item" onclick="TSM.contextAction('edit')"><span class="icon"><i class="fas fa-edit"></i></span> Edit</div>
+  <div class="context-item" onclick="TSM.contextAction('validate')"><span class="icon"><i class="fas fa-check-circle"></i></span> Validate</div>
+  <div class="context-divider"></div>
+  <div class="context-item" onclick="TSM.contextAction('revoke')"><span class="icon"><i class="fas fa-ban"></i></span> Revoke</div>
+  <div class="context-item danger" onclick="TSM.contextAction('delete')"><span class="icon"><i class="fas fa-trash"></i></span> Delete</div>
+</div>
+
+<!-- ═══════ MAIN APP ═══════ -->
+<div class="app-container" id="appContainer">
+
+  <!-- ─── SIDEBAR ─── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">🔑</div>
+      <div class="sidebar-brand">
+        <h2>TSM KEYS</h2>
+        <span>Admin Panel v2.0</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Main</div>
+        <div class="nav-item active" data-page="dashboard" onclick="TSM.navigate('dashboard')">
+          <span class="nav-icon"><i class="fas fa-chart-line"></i></span>
+          <span>Dashboard</span>
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-title">Key Management</div>
+        <div class="nav-item" data-page="generator" onclick="TSM.navigate('generator')">
+          <span class="nav-icon"><i class="fas fa-wand-magic-sparkles"></i></span>
+          <span>Key Generator</span>
+        </div>
+        <div class="nav-item" data-page="keys" onclick="TSM.navigate('keys')">
+          <span class="nav-icon"><i class="fas fa-key"></i></span>
+          <span>All Keys</span>
+          <span class="nav-badge" id="navKeyCount">0</span>
+        </div>
+        <div class="nav-item" data-page="validator" onclick="TSM.navigate('validator')">
+          <span class="nav-icon"><i class="fas fa-shield-check"></i></span>
+          <span>Key Validator</span>
+        </div>
+        <div class="nav-item" data-page="templates" onclick="TSM.navigate('templates')">
+          <span class="nav-icon"><i class="fas fa-bookmark"></i></span>
+          <span>Templates</span>
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-title">Database</div>
+        <div class="nav-item" data-page="database" onclick="TSM.navigate('database')">
+          <span class="nav-icon"><i class="fas fa-database"></i></span>
+          <span>DB Explorer</span>
+        </div>
+        <div class="nav-item" data-page="query" onclick="TSM.navigate('query')">
+          <span class="nav-icon"><i class="fas fa-code"></i></span>
+          <span>Query Builder</span>
+        </div>
+        <div class="nav-item" data-page="backup" onclick="TSM.navigate('backup')">
+          <span class="nav-icon"><i class="fas fa-cloud-arrow-down"></i></span>
+          <span>Backup & Restore</span>
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-title">System</div>
+        <div class="nav-item" data-page="logs" onclick="TSM.navigate('logs')">
+          <span class="nav-icon"><i class="fas fa-clock-rotate-left"></i></span>
+          <span>Activity Log</span>
+        </div>
+        <div class="nav-item" data-page="settings" onclick="TSM.navigate('settings')">
+          <span class="nav-icon"><i class="fas fa-gear"></i></span>
+          <span>Settings</span>
+        </div>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user">
+        <div class="sidebar-user-avatar">S</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name">SONU MODS</div>
+          <div class="sidebar-user-role">Administrator</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ─── TOPBAR ─── -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-left">
+      <button class="topbar-toggle" id="sidebarToggle" onclick="TSM.toggleSidebar()">
+        <i class="fas fa-bars"></i>
+      </button>
+      <h1 class="page-title" id="pageTitle">Dashboard</h1>
+    </div>
+    <div class="topbar-center">
+      <div class="topbar-search">
+        <span class="search-icon"><i class="fas fa-search"></i></span>
+        <input type="text" placeholder="Search keys, commands..." id="globalSearch" onclick="TSM.openCommandPalette()">
+        <span class="search-shortcut">Ctrl+K</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="connection-indicator online" id="connectionStatus">
+        <span class="connection-dot"></span>
+        <span id="connectionText">Connected</span>
+      </div>
+      <button class="topbar-btn" onclick="TSM.toggleFullscreen()" title="Fullscreen">
+        <i class="fas fa-expand"></i>
+      </button>
+      <button class="topbar-btn" onclick="TSM.exportAllKeys()" title="Export Keys">
+        <i class="fas fa-download"></i>
+      </button>
+      <button class="topbar-btn" onclick="TSM.logout()" title="Logout">
+        <i class="fas fa-right-from-bracket"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- ─── MAIN CONTENT ─── -->
+  <main class="main-content" id="mainContent">
+
+    <!-- ═══════ PAGE: DASHBOARD ═══════ -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card cyan animate-in delay-1">
+          <div class="stat-card-header">
+            <div class="stat-card-icon"><i class="fas fa-key"></i></div>
+          </div>
+          <div class="stat-card-value" id="statTotal">0</div>
+          <div class="stat-card-label">Total Keys</div>
+        </div>
+        <div class="stat-card green animate-in delay-2">
+          <div class="stat-card-header">
+            <div class="stat-card-icon"><i class="fas fa-circle-check"></i></div>
+          </div>
+          <div class="stat-card-value" id="statActive">0</div>
+          <div class="stat-card-label">Active Keys</div>
+        </div>
+        <div class="stat-card yellow animate-in delay-3">
+          <div class="stat-card-header">
+            <div class="stat-card-icon"><i class="fas fa-clock"></i></div>
+          </div>
+          <div class="stat-card-value" id="statExpired">0</div>
+          <div class="stat-card-label">Expired Keys</div>
+        </div>
+        <div class="stat-card red animate-in delay-4">
+          <div class="stat-card-header">
+            <div class="stat-card-icon"><i class="fas fa-ban"></i></div>
+          </div>
+          <div class="stat-card-value" id="statRevoked">0</div>
+          <div class="stat-card-label">Revoked Keys</div>
+        </div>
+        <div class="stat-card purple animate-in delay-5">
+          <div class="stat-card-header">
+            <div class="stat-card-icon"><i class="fas fa-users"></i></div>
+          </div>
+          <div class="stat-card-value" id="statUsed">0</div>
+          <div class="stat-card-label">Keys Used</div>
+        </div>
+        <div class="stat-card magenta animate-in delay-6">
+          <div class="stat-card-header">
+            <div class="stat-card-icon"><i class="fas fa-calendar-day"></i></div>
+          </div>
+          <div class="stat-card-value" id="statToday">0</div>
+          <div class="stat-card-label">Created Today</div>
+        </div>
+      </div>
+
+      <div class="grid-2 mb-3">
+        <div class="card animate-in delay-3">
+          <div class="card-header">
+            <div class="card-title"><i class="fas fa-chart-bar icon"></i> KEY ANALYTICS</div>
+          </div>
+          <div class="card-body">
+            <div class="chart-container">
+              <canvas id="keyChart"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="card animate-in delay-4">
+          <div class="card-header">
+            <div class="card-title"><i class="fas fa-chart-pie icon"></i> STATUS DISTRIBUTION</div>
+          </div>
+          <div class="card-body">
+            <div class="chart-container">
+              <canvas id="statusChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card animate-in delay-5">
+          <div class="card-header">
+            <div class="card-title"><i class="fas fa-bolt icon"></i> QUICK ACTIONS</div>
+          </div>
+          <div class="card-body">
+            <div class="quick-actions">
+              <button class="quick-action-btn" onclick="TSM.navigate('generator')">
+                <span class="icon"><i class="fas fa-plus"></i></span> Generate Key
+              </button>
+              <button class="quick-action-btn" onclick="TSM.bulkGenerateQuick(10)">
+                <span class="icon"><i class="fas fa-layer-group"></i></span> Bulk Gen (10)
+              </button>
+              <button class="quick-action-btn" onclick="TSM.backupDatabase()">
+                <span class="icon"><i class="fas fa-cloud-arrow-down"></i></span> Backup DB
+              </button>
+              <button class="quick-action-btn" onclick="TSM.navigate('validator')">
+                <span class="icon"><i class="fas fa-shield-check"></i></span> Validate Key
+              </button>
+              <button class="quick-action-btn" onclick="TSM.exportAllKeys()">
+                <span class="icon"><i class="fas fa-file-export"></i></span> Export Keys
+              </button>
+              <button class="quick-action-btn" onclick="TSM.navigate('database')">
+                <span class="icon"><i class="fas fa-database"></i></span> DB Explorer
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="card animate-in delay-6">
+          <div class="card-header">
+            <div class="card-title"><i class="fas fa-clock-rotate-left icon"></i> RECENT ACTIVITY</div>
+            <button class="btn btn-ghost btn-sm" onclick="TSM.navigate('logs')">View All</button>
+          </div>
+          <div class="card-body">
+            <div class="activity-list" id="recentActivity">
+              <div class="empty-state">
+                <p class="text-muted">No recent activity</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ PAGE: KEY GENERATOR ═══════ -->
+    <div class="page" id="page-generator">
+      <div class="generator-panel">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="fas fa-wand-magic-sparkles icon"></i> GENERATE KEYS</div>
+          </div>
+          <div class="card-body generator-options">
+            <div class="form-group">
+              <label>Number of Keys</label>
+              <select class="form-input" id="genQuantity">
+                <option value="1">1 Key</option>
+                <option value="5">5 Keys</option>
+                <option value="10" selected>10 Keys</option>
+                <option value="25">25 Keys</option>
+                <option value="50">50 Keys</option>
+                <option value="100">100 Keys</option>
+                <option value="500">500 Keys</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Key Expiry</label>
+              <select class="form-input" id="genExpiry">
+                <option value="1h">1 Hour</option>
+                <option value="6h">6 Hours</option>
+                <option value="12h">12 Hours</option>
+                <option value="1d">1 Day</option>
+                <option value="3d">3 Days</option>
+                <option value="7d" selected>7 Days</option>
+                <option value="14d">14 Days</option>
+                <option value="30d">30 Days</option>
+                <option value="90d">90 Days</option>
+                <option value="365d">365 Days</option>
+                <option value="lifetime">Lifetime (No Expiry)</option>
+                <option value="custom">Custom Date</option>
+              </select>
+            </div>
+            <div class="form-group hidden" id="customExpiryGroup">
+              <label>Custom Expiry Date</label>
+              <input type="datetime-local" class="form-input" id="genCustomExpiry">
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Max Uses</label>
+                <select class="form-input" id="genMaxUses">
+                  <option value="1" selected>1 Use</option>
+                  <option value="2">2 Uses</option>
+                  <option value="5">5 Uses</option>
+                  <option value="10">10 Uses</option>
+                  <option value="0">Unlimited</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Max Devices</label>
+                <select class="form-input" id="genMaxDevices">
+                  <option value="1" selected>1 Device</option>
+                  <option value="2">2 Devices</option>
+                  <option value="3">3 Devices</option>
+                  <option value="5">5 Devices</option>
+                  <option value="0">Unlimited</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Template (Optional)</label>
+              <select class="form-input" id="genTemplate">
+                <option value="">No Template</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Note (Optional)</label>
+              <input type="text" class="form-input" id="genNote" placeholder="Add a note to this batch">
+            </div>
+            <button class="btn btn-primary btn-full btn-lg" onclick="TSM.generateKeys()">
+              <i class="fas fa-wand-magic-sparkles"></i> GENERATE KEYS
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="fas fa-eye icon"></i> PREVIEW & RESULTS</div>
+            <div class="flex gap-1">
+              <button class="btn btn-secondary btn-sm" onclick="TSM.copyAllGenerated()"><i class="fas fa-copy"></i> Copy All</button>
+              <button class="btn btn-ghost btn-sm" onclick="TSM.exportGenerated()"><i class="fas fa-download"></i> Export</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="key-preview-box mb-2">
+              <div style="font-size:12px; color:var(--text-muted); text-transform:uppercase; letter-spacing:2px; margin-bottom:8px;">Key Format</div>
+              <div class="key-preview-text">SONU-MODS-XXXXXXXX</div>
+            </div>
+            <div class="generated-keys-list" id="generatedKeysList">
+              <div class="empty-state">
+                <div class="icon"><i class="fas fa-wand-magic-sparkles"></i></div>
+                <h3>No Keys Generated Yet</h3>
+                <p>Configure options and click Generate to create keys</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ PAGE: ALL KEYS ═══════ -->
+    <div class="page" id="page-keys">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-key icon"></i> ALL KEYS</div>
+          <div class="flex gap-1">
+            <button class="btn btn-secondary btn-sm" onclick="TSM.exportAllKeys()"><i class="fas fa-download"></i> Export</button>
+            <button class="btn btn-danger btn-sm" onclick="TSM.deleteExpiredKeys()"><i class="fas fa-trash"></i> Clear Expired</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="toolbar">
+            <div class="toolbar-search">
+              <span class="icon"><i class="fas fa-search"></i></span>
+              <input type="text" placeholder="Search keys..." id="keySearch" oninput="TSM.filterKeys()">
+            </div>
+            <div class="filter-group">
+              <button class="filter-btn active" data-filter="all" onclick="TSM.setKeyFilter('all')">All</button>
+              <button class="filter-btn" data-filter="active" onclick="TSM.setKeyFilter('active')">Active</button>
+              <button class="filter-btn" data-filter="expired" onclick="TSM.setKeyFilter('expired')">Expired</button>
+              <button class="filter-btn" data-filter="revoked" onclick="TSM.setKeyFilter('revoked')">Revoked</button>
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Key</th>
+                  <th>Status</th>
+                  <th>Expiry</th>
+                  <th>Uses</th>
+                  <th>Devices</th>
+                  <th>Created</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="keysTableBody">
+                <tr>
+                  <td colspan="7">
+                    <div class="empty-state">
+                      <div class="icon"><i class="fas fa-key"></i></div>
+                      <h3>No Keys Found</h3>
+                      <p>Generate some keys to get started</p>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination" id="keysPagination"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ PAGE: KEY VALIDATOR ═══════ -->
+    <div class="page" id="page-validator">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="fas fa-shield-check icon"></i> VALIDATE KEY</div>
+          </div>
+          <div class="card-body">
+            <div class="form-group">
+              <label>Enter Key to Validate</label>
+              <input type="text" class="form-input" id="validateKeyInput" placeholder="SONU-MODS-XXXXXXXX" style="font-family:var(--font-mono);letter-spacing:2px;font-size:18px;text-align:center;padding:20px;">
+            </div>
+            <button class="btn btn-primary btn-full btn-lg" onclick="TSM.validateKey()">
+              <i class="fas fa-shield-check"></i> VALIDATE KEY
+            </button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="fas fa-info-circle icon"></i> VALIDATION RESULT</div>
+          </div>
+          <div class="card-body">
+            <div id="validationResult">
+              <div class="empty-state">
+                <div class="icon"><i class="fas fa-shield-check"></i></div>
+                <h3>Enter a Key</h3>
+                <p>Type a key and click validate to check its status</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ PAGE: TEMPLATES ═══════ -->
+    <div class="page" id="page-templates">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-bookmark icon"></i> KEY TEMPLATES</div>
+          <button class="btn btn-primary btn-sm" onclick="TSM.showAddTemplate()"><i class="fas fa-plus"></i> Add Template</button>
+        </div>
+        <div class="card-body">
+          <div class="grid-3" id="templatesList">
+            <div class="empty-state" style="grid-column:1/-1;">
+              <div class="icon"><i class="fas fa-bookmark"></i></div>
+              <h3>No Templates</h3>
+              <p>Create templates for quick key generation</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ PAGE: DATABASE EXPLORER ═══════ -->
+    <div class="page" id="page-database">
+      <div class="card mb-2">
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-database icon"></i> DATABASE EXPLORER</div>
+          <div class="flex gap-1">
+            <button class="btn btn-secondary btn-sm" onclick="TSM.refreshDB()"><i class="fas fa-rotate"></i> Refresh</button>
+            <button class="btn btn-primary btn-sm" onclick="TSM.showAddData()"><i class="fas fa-plus"></i> Add Data</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="form-group">
+            <label>Path Navigator</label>
+            <div class="flex gap-1">
+              <input type="text" class="form-input" id="dbPath" placeholder="/" value="/" style="font-family:var(--font-mono);">
+              <button class="btn btn-primary" onclick="TSM.navigateDB()"><i class="fas fa-arrow-right"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="db-explorer">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="fas fa-folder-tree icon"></i> TREE VIEW</div>
+          </div>
+          <div class="card-body">
+            <div class="db-tree" id="dbTree">
+              <div class="empty-state">
+                <div class="icon"><i class="fas fa-database"></i></div>
+                <h3>Loading Database...</h3>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="fas fa-code icon"></i> JSON VIEW</div>
+            <button class="btn btn-ghost btn-sm" onclick="TSM.formatJSON()"><i class="fas fa-magic"></i> Format</button>
+          </div>
+          <div class="card-body">
+            <textarea class="json-editor" id="jsonEditor" placeholder="Select a node to view its JSON data..."></textarea>
+            <div class="flex justify-between mt-2">
+              <button class="btn btn-secondary btn-sm" onclick="TSM.copyJSON()"><i class="fas fa-copy"></i> Copy</button>
+              <button class="btn btn-primary btn-sm" onclick="TSM.saveJSON()"><i class="fas fa-save"></i> Save Changes</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ PAGE: QUERY BUILDER ═══════ -->
+    <div class="page" id="page-query">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-code icon"></i> QUERY BUILDER</div>
+        </div>
+        <div class="card-body">
+          <div class="grid-2">
+            <div>
+              <div class="form-group">
+                <label>Database Path</label>
+                <input type="text" class="form-input" id="queryPath" placeholder="/keys" value="/keys" style="font-family:var(--font-mono);">
+              </div>
+              <div class="form-group">
+                <label>Order By</label>
+                <select class="form-input" id="queryOrderBy">
+                  <option value="">None</option>
+                  <option value="key">Key</option>
+                  <option value="status">Status</option>
+                  <option value="createdAt">Created At</option>
+                  <option value="expiresAt">Expires At</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Limit To First</label>
+                  <input type="number" class="form-input" id="queryLimit" placeholder="10">
+                </div>
+                <div class="form-group">
+                  <label>Equal To</label>
+                  <input type="text" class="form-input" id="queryEqualTo" placeholder="Value">
+                </div>
+              </div>
+              <button class="btn btn-primary btn-full" onclick="TSM.executeQuery()">
+                <i class="fas fa-play"></i> EXECUTE QUERY
+              </button>
+            </div>
+            <div>
+              <label style="font-size:12px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:1.5px;font-weight:600;">Query Results</label>
+              <textarea class="json-editor mt-1" id="queryResults" readonly placeholder="Execute a query to see results..." style="min-height:340px;"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ PAGE: BACKUP & RESTORE ═══════ -->
+    <div class="page" id="page-backup">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="fas fa-cloud-arrow-down icon"></i> BACKUP DATABASE</div>
+          </div>
+          <div class="card-body">
+            <p class="text-secondary mb-2">Download a full backup of your Firebase Realtime Database as a JSON file.</p>
+            <button class="btn btn-primary btn-full btn-lg" onclick="TSM.backupDatabase()">
+              <i class="fas fa-cloud-arrow-down"></i> CREATE BACKUP
+            </button>
+            <div class="mt-2" id="backupHistory"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="fas fa-cloud-arrow-up icon"></i> RESTORE DATABASE</div>
+          </div>
+          <div class="card-body">
+            <p class="text-secondary mb-2">Upload a JSON backup file to restore your database. This will overwrite existing data.</p>
+            <div class="drop-zone" id="restoreDropZone">
+              <div class="icon"><i class="fas fa-cloud-arrow-up"></i></div>
+              <p>Drag & drop a JSON file here or <span class="highlight" onclick="document.getElementById('restoreFileInput').click()">browse</span></p>
+            </div>
+            <input type="file" id="restoreFileInput" accept=".json" style="display:none;" onchange="TSM.handleRestore(this)">
+            <button class="btn btn-danger btn-full mt-2" id="restoreBtn" onclick="TSM.restoreDatabase()" disabled>
+              <i class="fas fa-cloud-arrow-up"></i> RESTORE DATABASE
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="card mt-2">
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-file-import icon"></i> IMPORT KEYS FROM FILE</div>
+        </div>
+        <div class="card-body">
+          <div class="drop-zone" id="importDropZone">
+            <div class="icon"><i class="fas fa-file-import"></i></div>
+            <p>Drop a TXT or JSON file with keys, or <span class="highlight" onclick="document.getElementById('importFileInput').click()">browse</span></p>
+          </div>
+          <input type="file" id="importFileInput" accept=".json,.txt,.csv" style="display:none;" onchange="TSM.handleImport(this)">
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ PAGE: ACTIVITY LOG ═══════ -->
+    <div class="page" id="page-logs">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fas fa-clock-rotate-left icon"></i> ACTIVITY LOG</div>
+          <button class="btn btn-danger btn-sm" onclick="TSM.clearLogs()"><i class="fas fa-trash"></i> Clear All</button>
+        </div>
+        <div class="card-body">
+          <div class="toolbar">
+            <div class="toolbar-search">
+              <span class="icon"><i class="fas fa-search"></i></span>
+              <input type="text" placeholder="Search logs..." id="logSearch" oninput="TSM.filterLogs()">
+            </div>
+          </div>
+          <div class="activity-list" id="activityLog">
+            <div class="empty-state">
+              <div class="icon"><i class="fas fa-clock-rotate-left"></i></div>
+              <h3>No Activity Yet</h3>
+              <p>Actions will be logged here</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ PAGE: SETTINGS ═══════ -->
+    <div class="page" id="page-settings">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="fas fa-gear icon"></i> GENERAL SETTINGS</div>
+          </div>
+          <div class="card-body">
+            <div class="settings-group">
+              <div class="settings-group-title">Appearance</div>
+              <div class="setting-item">
+                <div class="setting-info">
+                  <h4>Theme</h4>
+                  <p>Choose your preferred color theme</p>
+                </div>
+                <select class="form-input" style="width:160px;" id="settingTheme" onchange="TSM.changeTheme(this.value)">
+                  <option value="default">Neon Cyan</option>
+                  <option value="synthwave">Synthwave Purple</option>
+                  <option value="matrix">Matrix Green</option>
+                </select>
+              </div>
+              <div class="setting-item">
+                <div class="setting-info">
+                  <h4>Background Animation</h4>
+                  <p>Enable/disable animated background</p>
+                </div>
+                <div class="toggle-switch active" id="toggleBg" onclick="TSM.toggleSetting('bg')"></div>
+              </div>
+              <div class="setting-item">
+                <div class="setting-info">
+                  <h4>Sound Effects</h4>
+                  <p>Enable/disable UI sound effects</p>
+                </div>
+                <div class="toggle-switch" id="toggleSound" onclick="TSM.toggleSetting('sound')"></div>
+              </div>
+            </div>
+
+            <div class="settings-group">
+              <div class="settings-group-title">Key Generation Defaults</div>
+              <div class="setting-item">
+                <div class="setting-info">
+                  <h4>Default Expiry</h4>
+                  <p>Default expiry for new keys</p>
+                </div>
+                <select class="form-input" style="width:140px;" id="settingDefExpiry" onchange="TSM.saveSetting('defaultExpiry',this.value)">
+                  <option value="1d">1 Day</option>
+                  <option value="7d" selected>7 Days</option>
+                  <option value="30d">30 Days</option>
+                  <option value="lifetime">Lifetime</option>
+                </select>
+              </div>
+              <div class="setting-item">
+                <div class="setting-info">
+                  <h4>Default Max Uses</h4>
+                  <p>Default max uses for new keys</p>
+                </div>
+                <select class="form-input" style="width:140px;" id="settingDefUses" onchange="TSM.saveSetting('defaultMaxUses',this.value)">
+                  <option value="1" selected>1 Use</option>
+                  <option value="5">5 Uses</option>
+                  <option value="0">Unlimited</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i class="fas fa-lock icon"></i> SECURITY</div>
+          </div>
+          <div class="card-body">
+            <div class="settings-group">
+              <div class="settings-group-title">Change Admin Password</div>
+              <div class="form-group">
+                <label>Current Password</label>
+                <input type="password" class="form-input" id="settingCurrentPass" placeholder="Enter current password">
+              </div>
+              <div class="form-group">
+                <label>New Password</label>
+                <input type="password" class="form-input" id="settingNewPass" placeholder="Enter new password">
+              </div>
+              <div class="form-group">
+                <label>Confirm New Password</label>
+                <input type="password" class="form-input" id="settingConfirmPass" placeholder="Confirm new password">
+              </div>
+              <button class="btn btn-primary btn-full" onclick="TSM.changePassword()">
+                <i class="fas fa-key"></i> CHANGE PASSWORD
+              </button>
+            </div>
+
+            <div class="settings-group mt-3">
+              <div class="settings-group-title">Danger Zone</div>
+              <button class="btn btn-danger btn-full" onclick="TSM.deleteAllKeys()">
+                <i class="fas fa-trash"></i> DELETE ALL KEYS
+              </button>
+              <button class="btn btn-danger btn-full mt-1" onclick="TSM.resetDatabase()">
+                <i class="fas fa-skull-crossbones"></i> RESET ENTIRE DATABASE
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ═══════ MODAL: ADD DATA ═══════ -->
+<div class="modal-overlay" id="addDataModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title">ADD DATA TO DATABASE</h3>
+      <button class="modal-close" onclick="TSM.closeModal('addDataModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Path</label>
+        <input type="text" class="form-input" id="addDataPath" placeholder="/path/to/data" style="font-family:var(--font-mono);">
+      </div>
+      <div class="form-group">
+        <label>JSON Data</label>
+        <textarea class="json-editor" id="addDataJSON" placeholder='{"key": "value"}' style="min-height:180px;"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="TSM.closeModal('addDataModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="TSM.addData()"><i class="fas fa-plus"></i> Add Data</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ MODAL: ADD TEMPLATE ═══════ -->
+<div class="modal-overlay" id="addTemplateModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title">CREATE TEMPLATE</h3>
+      <button class="modal-close" onclick="TSM.closeModal('addTemplateModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Template Name</label>
+        <input type="text" class="form-input" id="tplName" placeholder="e.g., 7-Day Trial">
+      </div>
+      <div class="form-group">
+        <label>Expiry</label>
+        <select class="form-input" id="tplExpiry">
+          <option value="1h">1 Hour</option>
+          <option value="1d">1 Day</option>
+          <option value="7d" selected>7 Days</option>
+          <option value="30d">30 Days</option>
+          <option value="lifetime">Lifetime</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Max Uses</label>
+          <input type="number" class="form-input" id="tplMaxUses" value="1" min="0">
+        </div>
+        <div class="form-group">
+          <label>Max Devices</label>
+          <input type="number" class="form-input" id="tplMaxDevices" value="1" min="0">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="TSM.closeModal('addTemplateModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="TSM.addTemplate()"><i class="fas fa-plus"></i> Save Template</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ MODAL: CONFIRM ═══════ -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal" style="width:420px;">
+    <div class="modal-header">
+      <h3 class="modal-title" id="confirmTitle">Confirm Action</h3>
+      <button class="modal-close" onclick="TSM.closeModal('confirmModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirmMessage" class="text-secondary"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="TSM.closeModal('confirmModal')">Cancel</button>
+      <button class="btn btn-danger" id="confirmBtn" onclick="">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ FIREBASE SDK ═══════ -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
